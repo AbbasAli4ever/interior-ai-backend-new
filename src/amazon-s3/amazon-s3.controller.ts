@@ -16,6 +16,22 @@ export class AmazonS3Controller {
    * Returns a short-lived S3 pre-signed upload URL and the permanent
    * public URL where the file will live after the client PUTs to S3.
    */
+  @Get('view-url')
+  @ApiOperation({
+    summary: 'Get a pre-signed S3 view/download URL for an existing object',
+    description: 'Returns a short-lived signed GET URL for viewing a private S3 object.',
+  })
+  @ApiQuery({ name: 'key', required: true, example: 'interior-app/uuid.jpg' })
+  @ApiResponse({
+    status: 200,
+    schema: { example: { url: 'https://swiftnine-apps.s3.eu-north-1.amazonaws.com/interior-app/uuid.jpg?X-Amz-...' } },
+  })
+  async getViewUrl(@Query('key') key: string) {
+    if (!key) throw new BadRequestException('Query parameter "key" is required.');
+    const url = await this.amazonS3Service.generatePresignedDownloadUrl(key);
+    return { url };
+  }
+
   @Get('presigned-url')
   @ApiOperation({
     summary: 'Get a pre-signed S3 upload URL',

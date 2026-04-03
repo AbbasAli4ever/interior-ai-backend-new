@@ -22,6 +22,12 @@ let AmazonS3Controller = class AmazonS3Controller {
     constructor(amazonS3Service) {
         this.amazonS3Service = amazonS3Service;
     }
+    async getViewUrl(key) {
+        if (!key)
+            throw new common_1.BadRequestException('Query parameter "key" is required.');
+        const url = await this.amazonS3Service.generatePresignedDownloadUrl(key);
+        return { url };
+    }
     async getPresignedUrl(fileType) {
         if (!fileType) {
             throw new common_1.BadRequestException('Query parameter "fileType" is required.');
@@ -31,6 +37,22 @@ let AmazonS3Controller = class AmazonS3Controller {
     }
 };
 exports.AmazonS3Controller = AmazonS3Controller;
+__decorate([
+    (0, common_1.Get)('view-url'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Get a pre-signed S3 view/download URL for an existing object',
+        description: 'Returns a short-lived signed GET URL for viewing a private S3 object.',
+    }),
+    (0, swagger_1.ApiQuery)({ name: 'key', required: true, example: 'interior-app/uuid.jpg' }),
+    (0, swagger_1.ApiResponse)({
+        status: 200,
+        schema: { example: { url: 'https://swiftnine-apps.s3.eu-north-1.amazonaws.com/interior-app/uuid.jpg?X-Amz-...' } },
+    }),
+    __param(0, (0, common_1.Query)('key')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AmazonS3Controller.prototype, "getViewUrl", null);
 __decorate([
     (0, common_1.Get)('presigned-url'),
     (0, swagger_1.ApiOperation)({
